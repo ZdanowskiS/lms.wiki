@@ -1,0 +1,1 @@
+Opisy metod dodawania funkcjonalności do LMS.
