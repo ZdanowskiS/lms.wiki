@@ -64,5 +64,63 @@ $(document).on('change', '#node', function (event) {
       	});
 });
 ```
-
 Powyższa metoda pozwala wykonać dowolną operację na polach dodanych przez <i>plugin.html</i>
+
+## Podpis dokumentu na ekranie
+Żeby uzyskać podpis dokumentu w <i>engine.php</i> musimy rozdzielić tworzenie dokumentu na dwa etapy.
+W pierwszym otwieramy szablon <i>template.html</i> zawierający pole do podpisu, oraz wszystkie dane potrzebne z pierwszego kroku.
+Warunek tworzący dwa etapy może wyglądać następująco
+```
+if(!$document['stop'])
+{
+...
+	$SMARTY->display(DOC_DIR.'/templates/'.$document['templ'].'/template.html');
+	exit();
+}
+else
+{
+...
+}
+```
+Plik <i>template.html</i>
+```
+<FORM name="docdata" id="docdataadd" method="POST" action="?m=documentadd&cid={$document.customerid}" enctype="multipart/form-data">
+<p style="display: none;">
+<INPUT type="text" name="document[stop]" value="1">
+	{foreach $document as $key => $val}
+		{if $key=='fromdate' || $key=='todate' || $key=='confirmdate'}
+			{if $val}
+		<input type="hidden" name="document[{$key}]" value='{$val|date_format:"%Y/%m/%d"}'><BR>
+			{/if}
+		{else}
+		<input type="hidden" name="document[{$key}]" value="{$val}"><BR>
+		{/if}
+	{/foreach}
+```
+Następnie pole do podpisu
+```
+<span id="wrapper">
+	<span id="canvas" name="canvas">
+		Canvas is not supported.
+	</span>
+      <script>
+	 Signature.capture();
+      </script>
+   <br />
+   <img id="saveSignature"/>
+</span>
+```
+Funkcja capture jest niezbędna, można ja znaleźć w różnych wariantach.
+Następnie zapisanie do pola tekstowego przy wysyłaniu i wysłanie
+```
+<INPUT type="hidden" name="docdata[img]" id="hidden_data">
+
+<script>
+   function uploadEx() {
+   var canvas = document.getElementById("newSignature'.$i.'");
+   var dataURL = canvas.toDataURL("image/png");
+   document.getElementById("hidden_data").value = dataURL;
+   document.getElementById("docdataadd").submit(); 
+</script>
+```
+W drugiej części silnika dokumentu obraz musi zostać zapisany do finalnego pliku.
